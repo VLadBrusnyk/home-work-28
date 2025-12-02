@@ -1,19 +1,27 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
-import fs from 'fs';
-import path from 'path';
-import { SwipeCarousel, Carousel } from '../carousel-prototype/index.js';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
+import fs from 'fs'
+import path from 'path'
+import { SwipeCarousel, Carousel } from '../carousel-prototype/index.js' // Імпортуємо реальні класи
 
-// Функція для читання коду carousel-prototype
-function getCarouselSource() {
-  const corePath = path.resolve(__dirname, '../carousel-prototype/index.js');
-  return fs.readFileSync(corePath, 'utf-8');
-}
+// Отримуємо шлях до main.js
+const mainJsPath = path.resolve(__dirname, '../main-prototype.js')
+const carouselCode = fs.readFileSync(mainJsPath, 'utf-8')
 
+// Мокуємо main.js для тестування
 vi.mock('../main-prototype.js', () => {
   return {
     default: vi.fn()
   }
 })
+
+// Додаю функцію для читання коду carousel з core.js або index.js
+function getCarouselSource() {
+  const corePath = path.resolve(__dirname, '../carousel/core.js')
+  if (fs.existsSync(corePath)) {
+    return fs.readFileSync(corePath, 'utf-8')
+  }
+  return fs.readFileSync(path.resolve(__dirname, '../carousel-prototype/index.js'), 'utf-8')
+}
 
 // Налаштування DOM перед тестами
 function setupDOM() {

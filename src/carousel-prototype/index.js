@@ -34,12 +34,12 @@ function Carousel(options) {
   // Initialize DOM references
   this.container = document.querySelector(settings.containerId);
   if (!this.container) {
-    throw new Error('Carousel container not found: ' + settings.containerId);
+    throw new TypeError('Carousel container not found: ' + settings.containerId);
   }
 
   this.slides = this.container.querySelectorAll(settings.slideId);
   if (!this.slides.length) {
-    throw new Error('No slides found with selector: ' + settings.slideId);
+    throw new TypeError('No slides found with selector: ' + settings.slideId);
   }
 
   // Configuration properties
@@ -87,11 +87,12 @@ function Carousel(options) {
 Carousel.prototype._bindMethods = function() {
   this._keydownHandler = this._keydownHandler.bind(this);
   this._indicatorClickHandler = this._indicatorClickHandler.bind(this);
-  this._pausePlayHandler = this.pausePlay.bind(this);
-  this._nextHandler = this.next.bind(this);
-  this._prevHandler = this.prev.bind(this);
-  this._pauseHandler = this.pause.bind(this);
-  this._playHandler = this.play.bind(this);
+  // Use thin wrappers so spies on methods are respected
+  this._pausePlayHandler = () => this.pausePlay();
+  this._nextHandler = () => this.next();
+  this._prevHandler = () => this.prev();
+  this._pauseHandler = () => this.pause();
+  this._playHandler = () => this.play();
 };
 
 /**
